@@ -1,7 +1,7 @@
 // Automatically switch between local development and deployed Render production URL
 const API_URL = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
   ? "http://localhost:8000/api"
-  : "https://intelliproctor-backend.onrender.com/api"; // REPLACE with your deployed Render service URL
+  : "https://intelliproctor-backend.onrender.com/api";
 
 
 let stream = null;

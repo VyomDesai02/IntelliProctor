@@ -1,7 +1,7 @@
 // Automatically switch between local development and deployed Render production URL
 const API_URL = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
   ? "http://localhost:8000/api"
-  : "https://intelliproctor-backend.onrender.com/api"; // REPLACE with your deployed Render service URL
+  : "https://intelliproctor-backend.onrender.com/api";
 
 
 const ADMIN_TOKEN_KEY = "intelliproctor_admin_token";
@@ -98,14 +98,14 @@ async function fetchSessions() {
     }
     if (!res.ok) throw new Error("Failed to load sessions");
     allSessions = await res.json();
-    
+
     // Sort sessions by start_time descending (newest first)
     allSessions.sort((a, b) => parseLocalDate(b.start_time) - parseLocalDate(a.start_time));
-    
+
     filterSessions();
   } catch (error) {
     console.error("fetchSessions error:", error);
-    document.getElementById("sessions-list").innerHTML = 
+    document.getElementById("sessions-list").innerHTML =
       `<li style="color: var(--red); padding: 12px; font-size: 13px; text-align: center;">Error loading sessions. Make sure backend is running!</li>`;
   }
 }
@@ -133,7 +133,7 @@ function filterSessions() {
   const examQuery = document.getElementById("search-exam").value.toLowerCase().trim();
   const cleanIdQuery = examQuery.replace(/^#/, "");
   const statusFilter = document.getElementById("filter-status").value;
-  
+
   const filtered = allSessions.filter(s => {
     const studentName = String(s.student_name || "").toLowerCase();
     const examId = String(s.exam_id || "").toLowerCase();
@@ -141,13 +141,13 @@ function filterSessions() {
 
     const matchesName = !nameQuery || studentName.includes(nameQuery);
     const matchesExam = !examQuery || examId.includes(examQuery) || (cleanIdQuery !== "" && sessionIdStr === cleanIdQuery);
-    
+
     const status = getStatus(s.final_score);
     const matchesStatus = (statusFilter === "ALL") || (status === statusFilter);
-    
+
     return matchesName && matchesExam && matchesStatus;
   });
-  
+
   document.getElementById("sessions-count").textContent = filtered.length;
   renderSidebarList(filtered);
 }
@@ -159,7 +159,7 @@ function renderSidebarList(sessions) {
     listEl.innerHTML = `<li style="color: var(--muted); text-align: center; padding: 20px; font-size: 13px;">No matching sessions found</li>`;
     return;
   }
-  
+
   listEl.innerHTML = sessions.map(s => {
     const status = getStatus(s.final_score);
     // Parse as local time and format with IST label
@@ -169,10 +169,10 @@ function renderSidebarList(sessions) {
       hour: '2-digit',
       minute: '2-digit'
     }) + " IST";
-    
+
     const activeClass = (s.id === activeSessionId) ? "active" : "";
     const termLabel = s.terminated ? `<span style="color: var(--red); font-size: 10px; font-weight: bold;">[TERMINATED]</span>` : "";
-    
+
     return `
       <li class="session-item-card ${activeClass}" onclick="selectSession(${s.id})">
         <div class="session-card-header">
@@ -195,14 +195,14 @@ function renderSidebarList(sessions) {
 // Select a session and fetch full details
 async function selectSession(sessionId) {
   activeSessionId = sessionId;
-  
+
   // Highlight active session in sidebar
   const cards = document.querySelectorAll(".session-item-card");
   cards.forEach(card => card.classList.remove("active"));
-  
+
   // Reload sidebar to apply styling state cleanly
   filterSessions();
-  
+
   try {
     const token = sessionStorage.getItem(ADMIN_TOKEN_KEY) || "";
     const res = await fetch(`${API_URL}/session/${sessionId}`, {
@@ -214,7 +214,7 @@ async function selectSession(sessionId) {
     }
     if (!res.ok) throw new Error("Failed to load session details");
     const session = await res.json();
-    
+
     displaySessionDetails(session);
   } catch (error) {
     console.error("selectSession error:", error);
@@ -226,27 +226,27 @@ async function selectSession(sessionId) {
 function displaySessionDetails(session) {
   document.getElementById("empty-state").classList.add("hidden");
   document.getElementById("details-content").classList.remove("hidden");
-  
+
   // Render score progression graph
   renderScoreChart(session);
-  
+
   const status = getStatus(session.final_score);
-  
+
   document.getElementById("details-student-name").textContent = session.student_name;
   document.getElementById("details-exam-id").textContent = `Exam ID: ${session.exam_id}`;
   document.getElementById("details-session-id").textContent = `Session Ref: #${session.id}`;
-  
+
   const badge = document.getElementById("details-status-badge");
   badge.textContent = status;
   badge.className = `session-badge ${status.toLowerCase()}`;
-  
+
   document.getElementById("details-final-score").textContent = `${session.final_score} / 20`;
   document.getElementById("details-violation-count").textContent = session.violations.length;
-  
+
   // Format dates explicitly in local system time (IST)
   const startTime = parseLocalDate(session.start_time);
   document.getElementById("details-start-time").textContent = startTime.toLocaleTimeString('en-IN') + " IST";
-  
+
   if (session.end_time) {
     const endTime = parseLocalDate(session.end_time);
     const durationSec = Math.floor((endTime - startTime) / 1000);
@@ -256,19 +256,19 @@ function displaySessionDetails(session) {
   } else {
     document.getElementById("details-duration").textContent = "Active / Stopped";
   }
-  
+
   // Render timeline
   const timelineContainer = document.getElementById("timeline-container");
   if (session.violations.length === 0) {
     timelineContainer.innerHTML = `<div style="color: var(--muted); text-align: center; padding: 40px; font-size: 14px;">No violation events logged for this session.</div>`;
     return;
   }
-  
+
   timelineContainer.innerHTML = session.violations.map(v => {
     const timeStr = parseLocalDate(v.timestamp).toLocaleTimeString('en-IN') + " IST";
     const isSuspicious = v.status === "Suspicious";
     const statusClass = isSuspicious ? "suspicious" : "violation";
-    
+
     let snapshotHtml = "";
     if (v.snapshot_path) {
       const imgUrl = getSnapshotUrl(v.snapshot_path);
@@ -278,7 +278,7 @@ function displaySessionDetails(session) {
         </div>
       `;
     }
-    
+
     return `
       <div class="timeline-item ${statusClass}">
         <div class="timeline-item-header">
@@ -311,7 +311,7 @@ function closeZoomModal() {
 // Helper to escape HTML tags to prevent XSS
 function escapeHTML(str) {
   if (!str) return "";
-  return str.replace(/[&<>'"]/g, 
+  return str.replace(/[&<>'"]/g,
     tag => ({
       '&': '&amp;',
       '<': '&lt;',
