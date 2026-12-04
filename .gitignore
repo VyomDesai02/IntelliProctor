@@ -1,0 +1,29 @@
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local databases & generated snapshots
+*.db
+*.sqlite
+*.sqlite3
+snapshots/
+backend/snapshots/
+
+# Model weights (downloaded automatically by Ultralytics at runtime)
+*.pt
+
+# Environment & secrets
+.env
+.env.*
+
+# Logs, IDE & OS files
+*.log
+.vscode/
+.DS_Store
+Thumbs.db

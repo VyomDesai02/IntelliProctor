@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IntelliProctor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- SCREEN 1: Student info (shown first) -->
+  <div id="setup-screen" class="screen">
+    <div class="setup-card">
+      <div class="logo">🎓 IntelliProctor</div>
+      <p class="subtitle">AI-Powered Exam Proctoring System</p>
+
+      <div class="input-group">
+        <label>Student Name</label>
+        <input type="text" id="student-name" placeholder="Enter your full name" />
+      </div>
+
+      <div class="input-group">
+        <label>Exam ID</label>
+        <input type="text" id="exam-id" placeholder="e.g. CS101-2024" />
+      </div>
+
+      <button class="btn-primary" onclick="goToExam()">
+        Proceed to Exam
+      </button>
+      <div style="text-align: center; margin-top: 10px;">
+        <a href="admin.html" style="color: var(--muted); font-size: 13px; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--muted)'">
+          🔧 Go to Admin Portal
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: Proctoring dashboard (shown after setup) -->
+  <div id="exam-screen" class="screen hidden">
+
+    <!-- Top navbar -->
+    <div class="navbar">
+      <div class="navbar-left">
+        🎓 IntelliProctor
+      </div>
+      <div class="navbar-center" id="student-info-display">
+        Student: — &nbsp;|&nbsp; Exam: —
+      </div>
+      <div class="navbar-right">
+        <span id="live-indicator" class="live-dot"></span>
+        <span id="live-label">Offline</span>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="main-layout">
+
+      <!-- Left: webcam -->
+      <div class="cam-section">
+        <div class="video-frame">
+          <video id="video" autoplay muted playsinline></video>
+        </div>
+        <canvas id="canvas" style="display:none;"></canvas>
+        
+        <!-- Microphone Level Visualizer -->
+        <div class="mic-visualizer-container">
+          <span class="mic-icon">🎤 Mic Monitor:</span>
+          <div class="mic-bar-track">
+            <div id="mic-bar" class="mic-bar-fill"></div>
+          </div>
+        </div>
+
+        <div class="cam-footer">
+          <span id="frame-counter">Frames analyzed: 0</span>
+          <span id="session-timer">00:00</span>
+        </div>
+      </div>
+
+      <!-- Right: status panel -->
+      <div class="status-panel">
+
+        <!-- Status badge -->
+        <div id="status-badge" class="badge normal">
+          <span class="badge-icon">✓</span>
+          <span id="status-text">Normal</span>
+        </div>
+
+        <!-- Score -->
+        <div class="info-card">
+          <div class="info-label">Cheating Score</div>
+          <div class="score-display">
+            <span id="score">0</span>
+            <span class="score-max">/20</span>
+          </div>
+          <div class="score-bar-bg">
+            <div id="score-bar" class="score-bar"></div>
+          </div>
+        </div>
+
+        <!-- Active alerts -->
+        <div class="info-card">
+          <div class="info-label">Active Alerts</div>
+          <ul id="reasons-list" class="alert-list">
+            <li class="no-issue">No issues detected</li>
+          </ul>
+        </div>
+
+        <!-- Violation log -->
+        <div class="info-card log-card">
+          <div class="info-label">
+            Violation Log
+            <span id="violation-count" class="count-badge">0</span>
+          </div>
+          <ul id="history-list" class="history-list"></ul>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom controls -->
+    <div class="controls">
+      <button id="start-btn" class="btn-primary" onclick="startProctoring()">
+        ▶ Start Exam
+      </button>
+      <button id="stop-btn" class="btn-danger" onclick="stopProctoring()" disabled>
+        ■ Stop Exam
+      </button>
+    </div>
+
+  </div>
+  <!-- Warning overlay (score = 15) -->
+  <div id="warning-overlay" class="overlay hidden">
+    <div class="overlay-card warning">
+      <div class="overlay-icon">⚠️</div>
+      <h2>Final Warning</h2>
+      <p>Your cheating score has reached a critical level.</p>
+      <p>Any further suspicious activity will result in <strong>immediate termination</strong> of your exam.</p>
+      <button class="btn-primary" onclick="dismissWarning()">I Understand</button>
+    </div>
+  </div>
+
+<!-- Terminated screen (score = 20) -->
+  <div id="terminated-overlay" class="overlay hidden">
+    <div class="overlay-card terminated">
+      <div class="overlay-icon">🚫</div>
+      <h2>Exam Terminated</h2>
+      <p>Your exam has been terminated due to repeated violations.</p>
+      <div class="terminated-stats">
+        <div class="stat">
+          <span class="stat-label">Final Score</span>
+          <span class="stat-value" id="final-score">20</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Violations</span>
+          <span class="stat-value" id="final-violations">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Duration</span>
+          <span class="stat-value" id="final-duration">00:00</span>
+        </div>
+      </div>
+      <p class="terminated-note">This incident has been logged and reported.</p>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

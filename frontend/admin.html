@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IntelliProctor - Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Admin Login Gate -->
+  <div id="admin-login-screen" class="screen">
+    <form class="setup-card" onsubmit="handleAdminLogin(event)">
+      <div class="logo">🔒 Admin Access</div>
+      <p class="subtitle">Enter administrator password to view proctoring logs</p>
+
+      <div class="input-group">
+        <label for="admin-password">Admin Password</label>
+        <input type="password" id="admin-password" placeholder="Enter password" autocomplete="current-password" required />
+      </div>
+
+      <div id="admin-login-error" class="admin-error-msg hidden">
+        Invalid admin password. Please try again.
+      </div>
+
+      <button type="submit" id="admin-login-btn" class="btn-primary">
+        Unlock Dashboard
+      </button>
+
+      <div style="text-align: center; margin-top: 6px;">
+        <a href="index.html" style="color: var(--muted); font-size: 13px; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--muted)'">
+          ◀ Back to Exam Setup
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Protected Admin Dashboard Container -->
+  <div id="admin-dashboard" class="hidden">
+
+  <!-- Top navbar -->
+  <div class="navbar">
+    <div class="navbar-left">
+      🎓 IntelliProctor Admin Portal
+    </div>
+    <div class="navbar-right">
+      <button type="button" class="btn-secondary" onclick="logoutAdmin()" style="padding: 8px 14px; font-size: 13px;">
+        🔒 Logout
+      </button>
+      <a href="index.html" class="btn-primary" style="text-decoration: none; padding: 8px 16px; font-size: 13px;">
+        ◀ Back to Exam Setup
+      </a>
+    </div>
+  </div>
+
+  <!-- Admin Main Layout -->
+  <div class="admin-layout">
+    
+    <!-- Sidebar: Search Filters & Sessions List -->
+    <div class="admin-sidebar">
+      
+      <!-- Filters Card -->
+      <div class="filters-card">
+        <div class="info-label">Filter Sessions</div>
+        <input type="text" id="search-student" class="filter-input" placeholder="Search student name..." oninput="filterSessions()" />
+        
+        <div class="filter-row">
+          <input type="text" id="search-exam" class="filter-input" placeholder="Exam ID..." oninput="filterSessions()" />
+          
+          <select id="filter-status" class="filter-input" onchange="filterSessions()" style="cursor: pointer;">
+            <option value="ALL">All Statuses</option>
+            <option value="Normal">Normal</option>
+            <option value="Suspicious">Suspicious</option>
+            <option value="Violation">Violation</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Sessions List Box -->
+      <div class="sessions-list-container">
+        <div class="info-label">
+          Past Sessions
+          <span id="sessions-count" class="count-badge" style="background: var(--blue);">0</span>
+        </div>
+        <ul id="sessions-list" class="sessions-list">
+          <!-- Dynamically populated via admin.js -->
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Main Detail Panel: Session logs and screenshots -->
+    <div class="admin-details-panel">
+      
+      <!-- Empty details state initially -->
+      <div id="empty-state" class="empty-details-state">
+        <span class="empty-icon">📁</span>
+        <h3>No Session Selected</h3>
+        <p>Select a student's session from the sidebar to view detailed violation logs and snapshots.</p>
+      </div>
+
+      <!-- Detail panel content (hidden initially) -->
+      <div id="details-content" class="details-content hidden">
+        
+        <!-- Details Header -->
+        <div class="details-header">
+          <div class="details-student-info">
+            <h2 id="details-student-name">Student Name</h2>
+            <div class="details-meta">
+              <span id="details-exam-id">Exam ID: CS101</span>
+              <span id="details-session-id">Session Ref: #123</span>
+            </div>
+          </div>
+          <div id="details-status-badge" class="session-badge normal">
+            Normal
+          </div>
+        </div>
+
+        <!-- Details Stats Cards -->
+        <div class="details-stats-row">
+          <div class="details-stat-card">
+            <span class="details-stat-label">Final Score</span>
+            <span id="details-final-score" class="details-stat-val">0 / 20</span>
+          </div>
+          <div class="details-stat-card">
+            <span class="details-stat-label">Violation Events</span>
+            <span id="details-violation-count" class="details-stat-val">0</span>
+          </div>
+          <div class="details-stat-card">
+            <span class="details-stat-label">Start Time</span>
+            <span id="details-start-time" class="details-stat-val" style="font-size: 13px; font-weight: 500;">--:--:--</span>
+          </div>
+          <div class="details-stat-card">
+            <span class="details-stat-label">End / Duration</span>
+            <span id="details-duration" class="details-stat-val" style="font-size: 13px; font-weight: 500;">--:--</span>
+          </div>
+        </div>
+
+        <!-- Cheat Score progression graph -->
+        <div class="info-card" style="margin-top: 10px; margin-bottom: 10px;">
+          <div class="info-label">Cheating Score Progression</div>
+          <div style="height: 180px; position: relative;">
+            <canvas id="score-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Timeline Log of Violations -->
+        <div class="details-timeline-section">
+          <div class="timeline-title">Violation Timeline</div>
+          <div id="timeline-container" class="timeline-container">
+            <!-- Dynamically populated timeline cards -->
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Zoom Modal Overlay (Hidden by default) -->
+  <div id="zoom-modal" class="zoom-modal hidden" onclick="closeZoomModal()">
+    <img id="zoom-modal-img" class="zoom-modal-content" src="" alt="Zoomed Snapshot" />
+  </div>
+
+  </div><!-- /#admin-dashboard -->
+
+  <script src="admin.js"></script>
+</body>
+</html>
